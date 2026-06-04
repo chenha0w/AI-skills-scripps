@@ -14,4 +14,6 @@
 11. seaborn
 12. statistical-analysis
 
-__Reference__:
+__Reference__:</br>
+https://github.com/k-dense-ai/scientific-agent-skills </br>
+https://github.com/scripps-cbb/scripps-hackathon-starter
