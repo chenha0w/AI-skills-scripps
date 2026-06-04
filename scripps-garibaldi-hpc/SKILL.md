@@ -50,6 +50,7 @@ Use this skill when the user needs help working on the Scripps Garibaldi cluster
    - `module purge`
    - `module load <package>`
 6. Give the user the exact submit and monitoring commands they need.
+7. If file transfer is needed after job, check jupyter.md
 
    
 ## Ready-to-use patterns
