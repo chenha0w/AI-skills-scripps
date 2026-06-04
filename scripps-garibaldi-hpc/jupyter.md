@@ -184,7 +184,7 @@ Python and Pytorch module all have many pre-installed packages.
 
 ### Create a persistent custom kernel (venv)
 
-From a JupyterLab terminal:
+load corresponding python module--if the package need 3.8, then load 3.8; if the package need pytorch, then load pytorch
 
 ```bash
 python -m venv ~/my_env                       # create venv
@@ -193,22 +193,65 @@ pip install <packages>                        # install what you need
 python -m ipykernel install --user --name=my_kernel  # register kernel
 ```
 
-Wait a few minutes, then verify:
+- To change installed location (optional):
+```bash
+cd /gpfs/home/jcducom/.local/share/jupyter/kernels/my_kernel
+vi kernel.json
+```
+It will show as 
+```
+{
+ "argv": [
+  "/opt/applications/python/3.8.3/gnu/bin/python",
+  "-m",
+  "ipykernel_launcher",
+  "-f",
+  "{connection_file}"
+ ],
+"env":{  <-Here is what need to be changed!!
+"PATH":"/opt/applications/python/3.8.3/gnu/bin:/gpfs/home/jcducom/micromamba/condabin:/usr/lib64/qt-3.3/bin:/usr/local/bin:/bin:/usr/bin:/usr/local/sbin:/usr/sbin",
+ "LD_LIBRARY_PATH":"/opt/applications/python/3.8.3/gnu/lib",
+ "PYTHONPATH": "/opt/applications/python/3.8.3/gnu/lib/python3.8/site-packages:/opt/applications/python/3.8.3/gnu/lib/python3.8:/opt/applications/python/3.8.3/gnu/lib"
+ },
+ "display_name": "my_kernel",
+ "language": "python"
+}
+```
+Find PATH by **$ env | grep PATH** and add the PATH to the file above. Example PATH:
+```
+"env": {
+"PATH":"/gpfs/home/chewu/python_env/scvi/bin:/opt/applications/geos/3.8.1/gnu/bin:/opt/applications/gcc/6.3.0/bin:/opt/applications/hdf5/1.12.2/gnu/bin:/opt/applications/gcc/10.3.0/bin:/opt/applications/python/3.8.3/gnu/bin:/opt/applications/git/2.30.0/gnu/bin:/usr/lib64/qt-3.3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+ "LD_LIBRARY_PATH":"/opt/applications/gcc/6.3.0/lib:/opt/applications/gcc/6.3.0/lib64:/opt/applications/R/4.0.0/gnu/lib:/opt/applications/R/4.0.0/gnu/lib64/R/lib:/opt/applications/proj/6.2.1/gnu/lib:/opt/applications/geos/3.8.1/gnu/lib:/opt/applications/gdal/3.1.4/gnu/lib:/opt/applications/gcc/4.9.4/lib:/opt/applications/gcc/4.9.4/lib64:/opt/applications/python/3.8.3/gnu/lib:/opt/applications/git/2.30.0/gnu/libexec",
+ "PYTHONPATH": "/gpfs/home/chewu/python_env/scvi/lib/python3.8/site-packages:/opt/applications/python/3.8.3/gnu/lib/python3.8/site-packages:/opt/applications/python/3.8.3/gnu/lib/python3.8:/opt/applications/python/3.8.3/gnu/lib"
+ },
+```
+for module python 3.8. Or
+```
+"env": { 
+"LD_LIBRARY_PATH"="/opt/applications/python/3.11.4/gnu/lib:/opt/applications/openssl/1.1.1u/gnu/lib:/opt/applications/gcc/10.3.0/lib:/opt/applications/gcc/10.3.0/lib64",
+"PATH"="/opt/applications/python/3.11.4/gnu/bin:/opt/applications/openssl/1.1.1u/gnu/bin:/opt/applications/gcc/10.3.0/bin:/usr/lib64/qt-3.3/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin",
+"MODULEPATH"="/opt/applications/modulefiles/applications:/opt/applications/modulefiles/development:/opt/applications/modulefiles/general:/opt/applications/modulefiles/libraries:/opt/applications/modulefiles/visualization",
+"PYTHONPATH"="/opt/applications/python/3.11.4/gnu/lib/python3.11/site-packages:/opt/applications/python/3.11.4/gnu/lib/python3.11:/opt/applications/python/3.11.4/gnu/lib",
+"QT_PLUGIN_PATH"="/usr/lib64/kde4/plugins:/usr/lib/kde4/plugins",
+},
+```
+
+
+After PATH change, wait a few minutes, then verify:
 
 ```bash
 jupyter kernelspec list
 ```
+outside of virtual env.
 
-### Install packages into a venv from inside a notebook
-
+### Install packages into a created kernel
+1. From teminal: start venv and install. May need restart of jupyter
+2. From notebook:
+Start notebook and select created kernel
 ```python
 import sys
 !{sys.executable} -m pip install <package>
 ```
-
-### Kernel PATH configuration (`kernel.json`)
-
-Located at `~/.local/share/jupyter/kernels/<kernel_name>/kernel.json`. Edit to set custom `PATH`, `LD_LIBRARY_PATH`, and `PYTHONPATH` environment variables matching your module environment (find current values with `env | grep PATH`).
 
 ---
 
@@ -228,9 +271,3 @@ rsync -chavzP --stats username@login00.scripps.edu:/gpfs/file ~/
 ```
 
 ---
-
-
-## Contact
-
-- HPC support: **hpc@scripps.edu** or **it@scripps.edu**
-- Guide originally created by: Arpita Joshi (ajoshi@scripps.edu)
