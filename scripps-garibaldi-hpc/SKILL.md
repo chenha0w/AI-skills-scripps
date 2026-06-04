@@ -30,7 +30,10 @@ Use this skill when the user needs help working on the Scripps Garibaldi cluster
 - Generic Slurm tutorials not tied to Garibaldi
 - Large catalogs of flags or dependency types
 - Stock examples that could apply to any cluster
+- Install any module/tool by yourself.
+- Install python/R package without asking or without creating a virtual environment
 
+  
 ## Default workflow
 
 1. Confirm whether the user needs an interactive session, a CPU batch script, a GPU batch script, or a parallel run.
@@ -48,7 +51,11 @@ Use this skill when the user needs help working on the Scripps Garibaldi cluster
    - `module load <package>`
 6. Give the user the exact submit and monitoring commands they need.
 
+   
 ## Ready-to-use patterns
+
+### Jupyter-Lab
+see jupyter.md for details
 
 ### Interactive sessions
 
