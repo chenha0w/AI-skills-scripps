@@ -90,7 +90,8 @@ ps -o pid,cmd | grep ssh | grep "1234" | awk '{print $2}' | xargs kill
 ---
 
 ### Method 3 — SLURM Batch Job (Most Stable)
-
+__By default, use this method unless specified otherwise.__ </br>
+(In the step below, use '1234' as example port number, it can be changed to others.) </br>
 **Step 1:** Create `setup_jupyter.sh` on the login node:
 
 ```bash
@@ -98,17 +99,19 @@ ps -o pid,cmd | grep ssh | grep "1234" | awk '{print $2}' | xargs kill
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
+#SBATCH --partition=highmem
 #SBATCH --mem=100GB
 #SBATCH --time=24:00:00
 
 cd $SLURM_SUBMIT_DIR
 module purge
-module load python/3.11.4
+module load python
 ssh -N -f -R 1234:localhost:1234 username@login00-adm
 jupyter-lab --no-browser --port=1234
 ```
 
-Adjust CPUs, memory, and time as needed.
+Adjust CPUs, memory, and time as needed. </br>
+By default, partition is shared. When program has gpu acceleration, can change it to gpu. Make sure to pair enough cpus (10-20) to ensure the speed for dataloading. When large memory is needed for the job (>200GB), can select highmem as partition.
 
 **Step 2:** Submit the job:
 
@@ -134,6 +137,16 @@ grep "1234" slurm*
 ```bash
 ssh -N -f -L localhost:1234:localhost:1234 username@login00.scripps.edu
 ```
+Sometimes the previous session is not end, it shows the port is in use. In that case, do
+```bash
+lsof -i:1234|awk 'NR==2{print $2}'
+```
+to show the id. Then
+```bash
+kill -3 [id]
+```
+Then run the forwarding command again. </br>
+</br>
 
 If the page doesn't load, also run this on the login node (replace node name from `squeue`):
 
@@ -153,21 +166,15 @@ scancel <job_id>
 
 ---
 
-## Useful SLURM Commands
-
-| Command | Purpose |
-|---|---|
-| `squeue -u username` | List your active jobs |
-| `squeue --start -j <job_id>` | Estimated start time |
-| `scancel <job_id>` | Cancel a job |
-| `sbatch script.sh` | Submit a batch job |
-| `srun --ntasks=1 --cpus-per-task=1 --mem=100gb --pty bash -i` | Start interactive session |
-
----
-
 ## Python Environment Management in JupyterLab
 
-Pre-installed packages in the Python modules include: numpy, pandas, sklearn, matplotlib, seaborn, altair, scanpy, anndata, and more. Check with `!pip list` in a notebook.
+Python and Pytorch module all have many pre-installed packages.
+
+### Rules to follow before proceed
+1. For using jupyter-Lab, always load default python module
+2. Never install new module or new tools by yourself. If any module or tools are needed, list them out and let the user know
+3. If any python package is missing, don't install it yourself, let the user know.
+4. When user clearly ask for installing packages, install it in a virtual env so that it doesn't create version control problem.
 
 ### Install a package for the current session
 
@@ -205,20 +212,6 @@ Located at `~/.local/share/jupyter/kernels/<kernel_name>/kernel.json`. Edit to s
 
 ---
 
-## Module Notes
-
-| Package | Required Module |
-|---|---|
-| `scanpy` | `python/3.11.4` (Python 3.11 kernel) |
-| `scvi` | `pytorch/1.11.1py38-cuda` (Python 3.8) |
-
-```bash
-module purge                    # unload all modules
-module load python/3.11.4       # load specific version
-module load python/3.8.3        # older version if needed
-```
-
----
 
 ## File Transfer
 
@@ -236,17 +229,6 @@ rsync -chavzP --stats username@login00.scripps.edu:/gpfs/file ~/
 
 ---
 
-## Tips & Tricks
-
-- **Flaky SSH?** Try `mosh` (mobile shell) — more resilient to network changes.
-- **Avoid losing work between office/home?** Use `screen`:
-  - `screen` — open new session
-  - `Ctrl-A D` — detach (leave running in background)
-  - `screen -r` — reattach
-- **Check if you're still on a compute node:** run `squeue -u username` at the login node to see active jobs.
-- **File management:** use `sftp` or `rsync` to sync between local and HPC.
-
----
 
 ## Contact
 
